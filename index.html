@@ -22,7 +22,7 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .23 0 0 0 0 .2 0 0 0 .55 -.13'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
   .ui { position: fixed; top: calc(12px + env(safe-area-inset-top)); width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--ink); z-index: 3;
     background: var(--paper); color: var(--ink); font: 600 18px Georgia, serif; cursor: pointer; opacity: .5; padding: 0; }
-  .ui:hover { opacity: 1; } #reset { right: calc(62px + env(safe-area-inset-right)); } #mute { right: calc(14px + env(safe-area-inset-right)); }
+  .ui:hover { opacity: 1; } #reset { left: calc(14px + env(safe-area-inset-left)); } #mute { left: calc(60px + env(safe-area-inset-left)); }
   #safe { position: fixed; top: 0; left: 0; width: 0; height: env(safe-area-inset-top); pointer-events: none; }
   .orn, .gift, #lily, .bush { cursor: pointer; } .orn.drag { cursor: grabbing; }
 
@@ -580,7 +580,7 @@ function openGift(g) {
 /* ---------- chapters: 1 sort the presents, 2 unwrap them, 3 hang each ornament on its outline ---------- */
 let chapter = 1;
 const starPos = k => { const m = svg.getScreenCTM(), top = $('safe').getBoundingClientRect().height, sc = m ? m.a : 1;   // screen px -> scene units
-  return { x: ((m ? -m.e : 0) + 30) / sc + k * 30, y: ((m ? -m.f : 0) + top + 31) / sc }; };
+  return { x: ((m ? -m.e : 0) + 30) / sc + k * 30, y: ((m ? -m.f : 0) + top + 76) / sc }; };
 const uiStars = [0, 1, 2].map(k => { const q = starPos(k); return S(gFx, `<polygon points="${starPts(11, 5)}" transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})" fill="${PAPER}" fill-opacity=".55" ${ST}/>`).firstChild; });
 function showChapter() {
   uiStars.forEach((el, k) => { const on = k < chapter - 1; el.setAttribute('fill', on ? '#f3cf5f' : PAPER); el.setAttribute('fill-opacity', on ? 1 : .55); });
