@@ -120,7 +120,7 @@ document.title = TEXT.tabTitle; $('reset').title = TEXT.tipReset; $('mute').titl
 const svg = $('stage');
 const PORTRAIT = innerHeight > innerWidth * 1.05;
 const TALL = PORTRAIT ? Math.max(0, Math.min(330, Math.round(640 * innerHeight / innerWidth) - 1110)) : 0;      // extra height on tall phones
-const L = PORTRAIT ? { W: 640, H: 1110 + TALL, cx: 320, base: 680 + Math.round(TALL * .45) } : { W: 1100, H: 890, cx: 550, base: 590 };
+const L = PORTRAIT ? { W: 640, H: 1110 + TALL, cx: 320, base: 742 + Math.round(TALL * .5) } : { W: 1100, H: 890, cx: 550, base: 615 };
 svg.setAttribute('viewBox', `0 0 ${L.W} ${L.H}`);
 addEventListener('resize', () => { if ((innerHeight > innerWidth * 1.05) !== PORTRAIT) { save(); location.reload(); } });
 
@@ -414,7 +414,7 @@ const gBack = $('back'), gTree = $('tree'), gLights = $('lights'), gHooks = $('h
   gLoose = $('loose'), gLilyLayer = $('lilyLayer'), gDrag = $('dragLayer'), gFx = $('fx'), gSnow = $('snow');
 
 S(gBack, `<rect x="-2000" y="-2000" width="5000" height="5000" fill="#c9d8d3"/>
-  <circle cx="${L.W * .8}" cy="${PORTRAIT ? 110 : 120}" r="46" fill="${PAPER}" opacity=".75"/>
+  <circle cx="${L.W * .8}" cy="${PORTRAIT ? 235 : 165}" r="46" fill="${PAPER}" opacity=".75"/>
   <ellipse cx="${L.cx - 420}" cy="${L.base + 60}" rx="520" ry="150" fill="#b9ccc5"/><ellipse cx="${L.cx + 520}" cy="${L.base + 70}" rx="560" ry="130" fill="#bdd0c9"/>
   <ellipse cx="${L.cx}" cy="${L.base + 1560}" rx="3400" ry="1600" fill="${PAPER}" ${ST}/>
   <ellipse cx="${L.cx}" cy="${L.base + 4}" rx="170" ry="15" fill="#e6dfd0"/>`);
@@ -519,7 +519,7 @@ const slots = [];
     slots.push({ x: L.cx + (k - (c - 1) / 2) * sp, y: L.base + 16 + r * 88, used: false }); } }
 
 /* the tidy row the presents get sorted into, and the jumble they start in */
-const rowLine = PORTRAIT ? L.base + 400 : L.base + 268, rowSp = PORTRAIT ? 49 : 64;
+const rowLine = PORTRAIT ? L.base + 338 : L.base + 245, rowSp = PORTRAIT ? 49 : 64;
 const rowSlots = Array.from({ length: N }, (_, k) => ({ x: L.cx + (k - (N - 1) / 2) * rowSp, g: null }));
 const rowY = [rowLine - 105, rowLine - 35];
 const rugEl = S(gBack, `<rect x="${rowSlots[0].x - rowSp / 2 - 6}" y="${rowLine - 7}" width="${rowSp * N + 12}" height="17" rx="8.5" fill="#e4dccb" ${T1} stroke-opacity=".35"/>
@@ -528,7 +528,7 @@ const spots = [], sizes = [];
 { const r = rng(2025), ranks = Array.from({ length: N }, (_, i) => i);
   for (let i = N - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [ranks[i], ranks[j]] = [ranks[j], ranks[i]]; }
   for (let i = 0; i < N; i++) {
-    spots.push({ x: L.cx + (r() * 2 - 1) * (PORTRAIT ? 220 : 300), y: L.base + (PORTRAIT ? 195 + r() * 120 : 100 + r() * 70), rot: (r() - .5) * 44, sc: 1 });
+    spots.push({ x: L.cx + (r() * 2 - 1) * (PORTRAIT ? 220 : 300), y: L.base + (PORTRAIT ? 190 + r() * 85 : 96 + r() * 62), rot: (r() - .5) * 44, sc: 1 });
     sizes.push({ rank: ranks[i], h: Math.round(24 + ranks[i] * 56 / Math.max(1, N - 1)), w: PORTRAIT ? 28 + Math.floor(r() * 4) * 4 : 30 + Math.floor(r() * 5) * 4 }); } }
 
 /* ---------- gentle sounds: wooden clicks, paper rustle, a quiet chime ---------- */
@@ -968,45 +968,63 @@ function restore() {
 
 /* ---------- photo mode: 10 seconds of just the finished tree and Lily, for a screenshot ---------- */
 let photoT = 0, frameEl = null, frameKey = '';
-function buildFrame() {                                    // an ornate gold picture frame around the edge of the screen
+function buildFrame() {                                    // a tiger's-eye picture frame with gold mounts, around the edge of the screen
   const W = innerWidth, H = innerHeight, key = W + 'x' + H; if (frameEl && key === frameKey) return frameEl;
   if (frameEl) frameEl.remove(); frameKey = key;
-  const t = clamp(Math.min(W, H) * .075, 24, 56), G1 = '#d8a93a', G2 = '#f1d277', G3 = '#a3741f', NS = 'vector-effect="non-scaling-stroke"';
-  const ink = `stroke="${INK}" stroke-width="2" stroke-linejoin="round" ${NS}`, curl = `fill="none" stroke="${G3}" stroke-width="2.2" stroke-linecap="round" ${NS}`;
-  const corner = `<path d="M0 0 H3.5 C3 .35 2.55 .95 1.8 1 C2.1 1.45 1.6 1.95 1.2 1.62 C1.1 2.45 .5 2.95 0 3.5Z" fill="${G2}" ${ink}/>
-    <path d="M1.05 1.05 L2.05 2.05 C1.6 1.85 1.3 1.55 1.05 1.05Z" fill="${G2}" ${ink}/>
-    <path d="M.45 .45 C1.3 .1 1.78 .85 1.32 1.16 C1 1.36 .7 1.06 .9 .86" ${curl}/>
-    <path d="M1.95 .3 C2.55 .1 3.05 .45 2.8 .76 C2.6 .96 2.34 .76 2.48 .6" ${curl}/><path d="M.3 1.95 C.1 2.55 .45 3.05 .76 2.8 C.96 2.6 .76 2.34 .6 2.48" ${curl}/>
-    <path d="M3.5 0 C4 .55 4.7 .55 5.3 .12 M0 3.5 C.55 4 .55 4.7 .12 5.3" ${curl}/>
-    <path d="M4.2 .32 q.3 .3 .7 .1 M.32 4.2 q.3 .3 .1 .7" fill="none" stroke="${G2}" stroke-width="2" stroke-linecap="round" ${NS}/>
-    <circle cx=".42" cy=".42" r=".17" fill="${G3}"/><circle cx="1.5" cy="1.5" r=".1" fill="${G3}"/>`;
-  const mid = `<path d="M-2.5 0 C-1.8 .15 -1.25 .98 -.62 .92 C-.5 1.55 .5 1.55 .62 .92 C1.25 .98 1.8 .15 2.5 0Z" fill="${G2}" ${ink}/>
-    <path d="M-1.6 .26 C-1.15 .14 -.8 .52 -1.02 .7 C-1.18 .82 -1.34 .66 -1.22 .55 M1.6 .26 C1.15 .14 .8 .52 1.02 .7 C1.18 .82 1.34 .66 1.22 .55" ${curl}/>
-    <path d="M0 .2 L.3 .72 L0 1.3 L-.3 .72Z" fill="${G1}" stroke="${G3}" stroke-width="1.6" stroke-linejoin="round" ${NS}/><circle cx="0" cy=".74" r=".12" fill="${G3}"/>
-    <path d="M-3.4 .3 q.5 .35 1 .05 M3.4 .3 q-.5 .35 -1 .05" ${curl}/>`;
-  const put = (tr, m) => `<g transform="${tr} scale(${t.toFixed(1)})">${m}</g>`, a = t * .56, b = t * .8;
+  const t = clamp(Math.min(W, H) * .085, 28, 46), u = t * .8, G1 = '#d8a93a', G2 = '#f3d57c', G3 = '#8a5d14', NS = 'vector-effect="non-scaling-stroke"';
+  const ink = `stroke="${INK}" stroke-width="2" stroke-linejoin="round" ${NS}`, curl = `fill="none" stroke="${G3}" stroke-width="2" stroke-linecap="round" ${NS}`;
+  const leaf = (d) => `<path d="${d}" fill="${G2}" ${ink}/>`;
+  const corner = `${leaf('M0 0 H3.7 C3.2 .35 2.6 .98 1.85 1.02 C2.15 1.5 1.62 2 1.22 1.66 C1.1 2.5 .5 3.1 0 3.7Z')}
+    ${leaf('M1.05 1.05 L2.2 2.2 C1.7 2 1.32 1.6 1.05 1.05Z')}${leaf('M1.5 1 C2.05 1.1 2.5 1.45 2.75 1.95 C2.2 1.85 1.75 1.5 1.5 1Z')}${leaf('M1 1.5 C1.1 2.05 1.45 2.5 1.95 2.75 C1.85 2.2 1.5 1.75 1 1.5Z')}
+    <path d="M.45 .45 C1.3 .1 1.8 .85 1.34 1.17 C1.02 1.38 .7 1.07 .9 .86" ${curl}/>
+    <path d="M1.95 .3 C2.6 .08 3.15 .45 2.88 .78 C2.67 .99 2.38 .78 2.53 .6" ${curl}/><path d="M.3 1.95 C.08 2.6 .45 3.15 .78 2.88 C.99 2.67 .78 2.38 .6 2.53" ${curl}/>
+    ${leaf('M3.7 0 C4.3 .6 5.1 .62 5.9 .1 C5.2 .9 4.2 .9 3.5 .32Z')}${leaf('M0 3.7 C.6 4.3 .62 5.1 .1 5.9 C.9 5.2 .9 4.2 .32 3.5Z')}
+    <path d="M4.1 .28 q.5 .3 1.1 .04 M.28 4.1 q.3 .5 .04 1.1 M.7 .7 L1.2 1.2" ${curl}/>
+    <circle cx=".42" cy=".42" r=".19" fill="${G3}"/><circle cx=".42" cy=".42" r=".08" fill="${G2}"/><circle cx="1.52" cy="1.52" r=".1" fill="${G3}"/><circle cx="6.15" cy=".2" r=".13" fill="${G2}" ${ink}/><circle cx=".2" cy="6.15" r=".13" fill="${G2}" ${ink}/>`;
+  const mid = `${leaf('M-2.8 0 C-2 .15 -1.3 1 -.64 .94 C-.5 1.65 .5 1.65 .64 .94 C1.3 1 2 .15 2.8 0Z')}
+    ${leaf('M-.9 .9 C-1.3 1.2 -1.8 1.15 -2.1 .8 C-1.7 .82 -1.3 .7 -.9 .9Z')}${leaf('M.9 .9 C1.3 1.2 1.8 1.15 2.1 .8 C1.7 .82 1.3 .7 .9 .9Z')}
+    <path d="M-1.7 .26 C-1.2 .12 -.82 .54 -1.05 .72 C-1.22 .85 -1.4 .68 -1.27 .56 M1.7 .26 C1.2 .12 .82 .54 1.05 .72 C1.22 .85 1.4 .68 1.27 .56" ${curl}/>
+    <path d="M0 .16 L.34 .76 L0 1.42 L-.34 .76Z" fill="#b5722a" ${ink}/><path d="M0 .36 L.16 .76 L0 1.16" fill="none" stroke="${G2}" stroke-width="1.4" stroke-linecap="round" ${NS}/>
+    <path d="M-3.9 .3 q.6 .4 1.2 .05 M3.9 .3 q-.6 .4 -1.2 .05" ${curl}/><circle cx="-4.2" cy=".24" r=".12" fill="${G2}" ${ink}/><circle cx="4.2" cy=".24" r=".12" fill="${G2}" ${ink}/>`;
+  const rosette = `<circle cx="0" cy=".5" r=".42" fill="${G2}" ${ink}/>${[0, 1, 2, 3, 4, 5].map(k => `<path d="M0 .5 L0 .16" transform="rotate(${k * 60} 0 .5)" ${curl}/>`).join('')}<circle cx="0" cy=".5" r=".13" fill="${G3}"/>
+    <path d="M-1.3 .32 q.45 .32 .85 .1 M1.3 .32 q-.45 .32 -.85 .1" ${curl}/>`;
+  const put = (tr, m) => `<g transform="${tr} scale(${u.toFixed(1)})">${m}</g>`, band = `M0 0H${W}V${H}H0Z M${t} ${t}V${H - t}H${W - t}V${t}Z`;
+  const stripes = [[3, 5, '#c98a2e'], [9, 2, '#f4cf74'], [14, 6, '#4f2c0c'], [21, 3, '#e3aa44'], [26, 2, '#2f1a06'], [31, 6, '#b9772a'], [37, 2, '#f9e09a'], [42, 4, '#6b3f12'], [47, 1.5, '#d99a3a']]
+    .map(([y, w, c]) => `<path d="M-2 ${y} C14 ${y - 5} 46 ${y + 5} 66 ${y}" fill="none" stroke="${c}" stroke-width="${w}"/>`).join('');
+  let side = '';
+  for (const f of [.25, .75]) { if (H > u * 16) side += put(`translate(0 ${H * f}) rotate(-90)`, rosette) + put(`translate(${W} ${H * f}) rotate(90)`, rosette);
+    if (W > u * 16) side += put(`translate(${W * f} 0)`, rosette) + put(`translate(${W * f} ${H}) scale(1 -1)`, rosette); }
+  const beads = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${G2}" stroke-width="2.6" stroke-dasharray=".1 6" stroke-linecap="round"/>`;
   document.body.insertAdjacentHTML('beforeend', `<svg id="frame" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:fixed;left:0;top:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .45s">
-    <path fill-rule="evenodd" d="M0 0H${W}V${H}H0Z M${t} ${t}V${H - t}H${W - t}V${t}Z" fill="${G1}"/>
-    <path fill-rule="evenodd" d="M${a} ${a}H${W - a}V${H - a}H${a}Z M${b} ${b}V${H - b}H${W - b}V${b}Z" fill="${G2}"/>
-    <rect x="${a}" y="${a}" width="${W - 2 * a}" height="${H - 2 * a}" fill="none" stroke="${G3}" stroke-width="1.4"/>
-    <rect x="${t * .22}" y="${t * .22}" width="${W - t * .44}" height="${H - t * .44}" fill="none" stroke="${G3}" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round"/>
+    <defs><pattern id="tigerEye" width="64" height="50" patternUnits="userSpaceOnUse" patternTransform="rotate(-58)"><rect width="64" height="50" fill="#8a5418"/>${stripes}</pattern>
+      <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4" stop-opacity="0"/><stop offset=".22" stop-color="#fff3c4" stop-opacity=".38"/><stop offset=".34" stop-color="#fff3c4" stop-opacity="0"/>
+        <stop offset=".6" stop-color="#2a1403" stop-opacity=".22"/><stop offset=".74" stop-color="#fff3c4" stop-opacity=".3"/><stop offset=".86" stop-color="#fff3c4" stop-opacity="0"/><stop offset="1" stop-color="#2a1403" stop-opacity=".18"/></linearGradient></defs>
+    <path fill-rule="evenodd" d="${band}" fill="url(#tigerEye)"/><path fill-rule="evenodd" d="${band}" fill="url(#sheen)"/>
+    <rect x="${t * .13}" y="${t * .13}" width="${W - t * .26}" height="${H - t * .26}" fill="none" stroke="${G1}" stroke-width="${(t * .13).toFixed(1)}"/>
+    <rect x="${t * .2}" y="${t * .2}" width="${W - t * .4}" height="${H - t * .4}" fill="none" stroke="${INK}" stroke-width="1.4"/>
+    <rect x="${t * .9}" y="${t * .9}" width="${W - t * 1.8}" height="${H - t * 1.8}" fill="none" stroke="${G1}" stroke-width="${(t * .2).toFixed(1)}"/>
+    <rect x="${t * .8}" y="${t * .8}" width="${W - t * 1.6}" height="${H - t * 1.6}" fill="none" stroke="${INK}" stroke-width="1.4"/>
+    ${beads(t * .9, t * .9, W - t * 1.8, H - t * 1.8)}
     <rect x="${t}" y="${t}" width="${W - 2 * t}" height="${H - 2 * t}" fill="none" stroke="${INK}" stroke-width="2.4"/>
     <rect x="1.5" y="1.5" width="${W - 3}" height="${H - 3}" fill="none" stroke="${INK}" stroke-width="3"/>
-    <g filter="url(#wob2)">
+    <g filter="url(#wob2)">${side}
     ${put(`translate(${W / 2} 0)`, mid)}${put(`translate(${W / 2} ${H}) scale(1 -1)`, mid)}${put(`translate(0 ${H / 2}) rotate(-90)`, mid)}${put(`translate(${W} ${H / 2}) rotate(90)`, mid)}
     ${put('translate(0 0)', corner)}${put(`translate(${W} 0) scale(-1 1)`, corner)}${put(`translate(0 ${H}) scale(1 -1)`, corner)}${put(`translate(${W} ${H}) scale(-1 -1)`, corner)}
     </g></svg>`);
-  return (frameEl = $('frame'));
+  frameEl = $('frame'); frameEl.dataset.inset = Math.round(t * 1.2); return frameEl;
 }
 const photoHide = () => [$('reset'), $('mute'), $('photo'), ...uiStars, titleEl, rugEl];
 function photoMode() {
   if (photoT > 0 || !finaleDone) return; ac(); sPick(); photoT = 10;
   photoHide().forEach(el => { el.style.transition = 'opacity .45s'; el.style.opacity = 0; el.style.pointerEvents = 'none'; });
   buildFrame().getBoundingClientRect(); frameEl.style.opacity = 1;
+  { const q = +frameEl.dataset.inset; svg.style.transition = 'left .45s, top .45s, width .45s, height .45s'; svg.style.left = svg.style.top = q + 'px'; svg.style.right = svg.style.bottom = 'auto';
+    svg.style.width = `calc(100% - ${2 * q}px)`; svg.style.height = `calc(100% - ${2 * q}px)`; }
   setPose('stand'); lily.queue.length = 0; lily.mode = 'photo'; lily.tx = L.cx + (PORTRAIT ? 150 : 215); lily.ty = L.base + (PORTRAIT ? 118 : 74);
 }
 function photoEnd() {
   photoT = 0; photoHide().forEach(el => { el.style.opacity = ''; el.style.pointerEvents = ''; }); if (frameEl) frameEl.style.opacity = 0;
+  for (const k of ['left', 'top', 'right', 'bottom', 'width', 'height']) svg.style[k] = '';
   if (lily.mode === 'photo') { lily.mode = 'idle'; lily.t = 3; }
 }
 $('photo').title = TEXT.tipPhoto; $('photo').onclick = photoMode;
