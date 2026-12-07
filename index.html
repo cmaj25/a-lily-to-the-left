@@ -100,7 +100,7 @@ const TEXT = {
   shirtLine2:  'NO WATERS',
   tipReset:    'Start over (tap twice)',
   tipSound:    'Sound on/off',
-  tipPhoto:    'Hide everything but the tree and Lily for 10 seconds',
+  tipPhoto:    'Frame the tree and Lily for 10 seconds',
 };
 /* ============================================================ */
 
@@ -967,15 +967,46 @@ function restore() {
 }
 
 /* ---------- photo mode: 10 seconds of just the finished tree and Lily, for a screenshot ---------- */
-let photoT = 0;
+let photoT = 0, frameEl = null, frameKey = '';
+function buildFrame() {                                    // an ornate gold picture frame around the edge of the screen
+  const W = innerWidth, H = innerHeight, key = W + 'x' + H; if (frameEl && key === frameKey) return frameEl;
+  if (frameEl) frameEl.remove(); frameKey = key;
+  const t = clamp(Math.min(W, H) * .075, 24, 56), G1 = '#d8a93a', G2 = '#f1d277', G3 = '#a3741f', NS = 'vector-effect="non-scaling-stroke"';
+  const ink = `stroke="${INK}" stroke-width="2" stroke-linejoin="round" ${NS}`, curl = `fill="none" stroke="${G3}" stroke-width="2.2" stroke-linecap="round" ${NS}`;
+  const corner = `<path d="M0 0 H3.5 C3 .35 2.55 .95 1.8 1 C2.1 1.45 1.6 1.95 1.2 1.62 C1.1 2.45 .5 2.95 0 3.5Z" fill="${G2}" ${ink}/>
+    <path d="M1.05 1.05 L2.05 2.05 C1.6 1.85 1.3 1.55 1.05 1.05Z" fill="${G2}" ${ink}/>
+    <path d="M.45 .45 C1.3 .1 1.78 .85 1.32 1.16 C1 1.36 .7 1.06 .9 .86" ${curl}/>
+    <path d="M1.95 .3 C2.55 .1 3.05 .45 2.8 .76 C2.6 .96 2.34 .76 2.48 .6" ${curl}/><path d="M.3 1.95 C.1 2.55 .45 3.05 .76 2.8 C.96 2.6 .76 2.34 .6 2.48" ${curl}/>
+    <path d="M3.5 0 C4 .55 4.7 .55 5.3 .12 M0 3.5 C.55 4 .55 4.7 .12 5.3" ${curl}/>
+    <path d="M4.2 .32 q.3 .3 .7 .1 M.32 4.2 q.3 .3 .1 .7" fill="none" stroke="${G2}" stroke-width="2" stroke-linecap="round" ${NS}/>
+    <circle cx=".42" cy=".42" r=".17" fill="${G3}"/><circle cx="1.5" cy="1.5" r=".1" fill="${G3}"/>`;
+  const mid = `<path d="M-2.5 0 C-1.8 .15 -1.25 .98 -.62 .92 C-.5 1.55 .5 1.55 .62 .92 C1.25 .98 1.8 .15 2.5 0Z" fill="${G2}" ${ink}/>
+    <path d="M-1.6 .26 C-1.15 .14 -.8 .52 -1.02 .7 C-1.18 .82 -1.34 .66 -1.22 .55 M1.6 .26 C1.15 .14 .8 .52 1.02 .7 C1.18 .82 1.34 .66 1.22 .55" ${curl}/>
+    <path d="M0 .2 L.3 .72 L0 1.3 L-.3 .72Z" fill="${G1}" stroke="${G3}" stroke-width="1.6" stroke-linejoin="round" ${NS}/><circle cx="0" cy=".74" r=".12" fill="${G3}"/>
+    <path d="M-3.4 .3 q.5 .35 1 .05 M3.4 .3 q-.5 .35 -1 .05" ${curl}/>`;
+  const put = (tr, m) => `<g transform="${tr} scale(${t.toFixed(1)})">${m}</g>`, a = t * .56, b = t * .8;
+  document.body.insertAdjacentHTML('beforeend', `<svg id="frame" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:fixed;left:0;top:0;z-index:4;pointer-events:none;opacity:0;transition:opacity .45s">
+    <path fill-rule="evenodd" d="M0 0H${W}V${H}H0Z M${t} ${t}V${H - t}H${W - t}V${t}Z" fill="${G1}"/>
+    <path fill-rule="evenodd" d="M${a} ${a}H${W - a}V${H - a}H${a}Z M${b} ${b}V${H - b}H${W - b}V${b}Z" fill="${G2}"/>
+    <rect x="${a}" y="${a}" width="${W - 2 * a}" height="${H - 2 * a}" fill="none" stroke="${G3}" stroke-width="1.4"/>
+    <rect x="${t * .22}" y="${t * .22}" width="${W - t * .44}" height="${H - t * .44}" fill="none" stroke="${G3}" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round"/>
+    <rect x="${t}" y="${t}" width="${W - 2 * t}" height="${H - 2 * t}" fill="none" stroke="${INK}" stroke-width="2.4"/>
+    <rect x="1.5" y="1.5" width="${W - 3}" height="${H - 3}" fill="none" stroke="${INK}" stroke-width="3"/>
+    <g filter="url(#wob2)">
+    ${put(`translate(${W / 2} 0)`, mid)}${put(`translate(${W / 2} ${H}) scale(1 -1)`, mid)}${put(`translate(0 ${H / 2}) rotate(-90)`, mid)}${put(`translate(${W} ${H / 2}) rotate(90)`, mid)}
+    ${put('translate(0 0)', corner)}${put(`translate(${W} 0) scale(-1 1)`, corner)}${put(`translate(0 ${H}) scale(1 -1)`, corner)}${put(`translate(${W} ${H}) scale(-1 -1)`, corner)}
+    </g></svg>`);
+  return (frameEl = $('frame'));
+}
 const photoHide = () => [$('reset'), $('mute'), $('photo'), ...uiStars, titleEl, rugEl];
 function photoMode() {
   if (photoT > 0 || !finaleDone) return; ac(); sPick(); photoT = 10;
   photoHide().forEach(el => { el.style.transition = 'opacity .45s'; el.style.opacity = 0; el.style.pointerEvents = 'none'; });
+  buildFrame().getBoundingClientRect(); frameEl.style.opacity = 1;
   setPose('stand'); lily.queue.length = 0; lily.mode = 'photo'; lily.tx = L.cx + (PORTRAIT ? 150 : 215); lily.ty = L.base + (PORTRAIT ? 118 : 74);
 }
 function photoEnd() {
-  photoT = 0; photoHide().forEach(el => { el.style.opacity = ''; el.style.pointerEvents = ''; });
+  photoT = 0; photoHide().forEach(el => { el.style.opacity = ''; el.style.pointerEvents = ''; }); if (frameEl) frameEl.style.opacity = 0;
   if (lily.mode === 'photo') { lily.mode = 'idle'; lily.t = 3; }
 }
 $('photo').title = TEXT.tipPhoto; $('photo').onclick = photoMode;
