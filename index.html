@@ -607,6 +607,8 @@ function openGift(g) {
 
 { const r = rng(31), order = gifts.map((_, i) => i);
   for (let i = N - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  const swap = (a, b) => { const i = order.findIndex(q => gifts[q].cfg.ornament === a), j = order.findIndex(q => gifts[q].cfg.ornament === b); if (i >= 0 && j >= 0) [order[i], order[j]] = [order[j], order[i]]; };
+  swap('can', 'sweater');                                   // hand-picked: the sweatshirt takes the can's spot and vice versa
   order.forEach((gi, k) => { const h = hooks[HOOK_ORDER[k]], g = gifts[gi]; h.owner = g; g.home = h;
     h.el = S(gHooks, `<g transform="translate(${h.x} ${h.y})" filter="url(#sil)">${ornSVG(g.cfg.ornament)}</g>`); }); }
 
@@ -645,7 +647,7 @@ const uiStars = [0, 1, 2].map(k => { const q = starPos(k); return S(gFx, `<polyg
 /* title card under the chapter stars: tall, lightly-weighted slab lettering stacked on a tilted cream card */
 { const m = svg.getScreenCTM(), sc = m ? m.a : 1, q = starPos(0), SLAB = "Besley, 'American Typewriter', Rockwell, 'Roboto Slab', Georgia, serif", NAVY = '#35404f';
   const t = (x, y, size, txt, extra = '') => `<text x="${x}" y="${y}" font-size="${size}" font-family="${SLAB}" font-weight="600" fill="${NAVY}" ${extra}>${esc(txt)}</text>`;
-  S(gFx, `<g transform="translate(${(q.x - 14 / sc).toFixed(1)} ${(q.y + 26 / sc).toFixed(1)}) scale(${(1 / sc).toFixed(4)}) rotate(-9 52 62)">
+  S(gFx, `<g transform="translate(${(q.x - 14 / sc).toFixed(1)} ${(q.y + 26 / sc).toFixed(1)}) scale(${(.75 / sc).toFixed(4)}) rotate(-9 52 62)">
     <rect x="5" y="7" width="104" height="122" rx="2" fill="#4a3b35" opacity=".13"/>
     <rect x="2" y="3" width="104" height="122" rx="2" fill="#f5eee2"/>
     <g transform="translate(6 2) scale(.84 1.24)">
