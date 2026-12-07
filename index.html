@@ -83,6 +83,11 @@ const CONFIG = {
 /* Every word the game shows. */
 const TEXT = {
   tabTitle:    'A Lily to the Left',
+  title1:      'A',
+  title2:      'Lily',
+  title3a:     'to',
+  title3b:     'the',
+  title4:      'Left',
   lighterText: 'life is grand',
   horseNumber: '22',
   candyText:   'Butterfinger',
@@ -635,6 +640,19 @@ let chapter = 1;
 const starPos = k => { const m = svg.getScreenCTM(), top = $('safe').getBoundingClientRect().height, sc = m ? m.a : 1;   // screen px -> scene units
   return { x: ((m ? -m.e : 0) + 30) / sc + k * 30, y: ((m ? -m.f : 0) + top + 76) / sc }; };
 const uiStars = [0, 1, 2].map(k => { const q = starPos(k); return S(gFx, `<polygon points="${starPts(11, 5)}" transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)})" fill="${PAPER}" fill-opacity=".55" ${ST}/>`).firstChild; });
+/* title card under the chapter stars: stacked slab-serif lettering on a tilted cream card */
+{ const m = svg.getScreenCTM(), sc = m ? m.a : 1, q = starPos(0), SLAB = "'American Typewriter', Rockwell, 'Rockwell Nova', 'Roboto Slab', Georgia, serif", NAVY = '#3b3f58';
+  const t = (x, y, size, txt, extra = '') => `<text x="${x}" y="${y}" font-size="${size}" font-family="${SLAB}" font-weight="700" fill="${NAVY}" ${extra}>${esc(txt)}</text>`;
+  S(gFx, `<g transform="translate(${(q.x - 16 / sc).toFixed(1)} ${(q.y + 22 / sc).toFixed(1)}) scale(${(1 / sc).toFixed(4)}) rotate(-5 50 54)">
+    <rect x="5" y="7" width="98" height="106" rx="3" fill="#4a3b35" opacity=".13"/>
+    <rect x="2" y="3" width="98" height="106" rx="3" fill="#f6efdf" stroke="${INK}" stroke-width="1.2" stroke-opacity=".35"/>
+    ${t(34, 31, 27, TEXT.title1)}
+    ${t(51, 60, 33, TEXT.title2, 'text-anchor="middle" letter-spacing="-.5"')}
+    <text x="13" y="76" font-size="11.5" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" fill="#8f86c7">${esc(TEXT.title3a)}</text>
+    <text x="9" y="88" font-size="11.5" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" fill="#8f86c7">${esc(TEXT.title3b)}</text>
+    ${t(62, 94, 31, TEXT.title4, 'text-anchor="middle" letter-spacing="-.5"')}
+  </g>`);
+}
 function showChapter() {
   uiStars.forEach((el, k) => { const on = k < chapter - 1; el.setAttribute('fill', on ? '#f3cf5f' : PAPER); el.setAttribute('fill-opacity', on ? 1 : .55); });
   gHooks.setAttribute('opacity', chapter >= 2 ? 1 : 0);
